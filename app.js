@@ -5,11 +5,13 @@ const weeks={
 6:['頻繁樣式探勘進階','Advanced Frequent Pattern Mining',82,'減少候選項目集','DHP 利用雜湊桶的計數，先排除不可能達到最低支持度的候選組合。','FP-Growth','把交易壓縮成共享前綴的 FP-Tree，再透過條件樣式基底遞迴挖掘。','評估關聯規則','搭配提升度比較條件機率和基準機率，檢查高信賴度是否只來自商品本身熱門。'],
 7:['分類與決策樹','Classification',92,'監督式學習','以具有類別標籤的資料訓練模型，再用獨立的測試資料評估預測能力。','選擇分割屬性','比較資訊增益、增益率或 Gini 不純度，找出能讓子節點類別更一致的切法。','貝氏分類','結合先驗機率與特徵的概似度，預測後驗機率最高的類別。'],
 9:['分類模型與集成學習','Classification & Ensemble Methods',67,'鄰近樣本與案例','k-NN 透過鄰居投票預測類別；CBR 從相似案例尋找可調整的解法。','線性分類器','邏輯斯迴歸把線性分數轉換成機率；SVM 尋找能擴大分類間隔的邊界。','集成方法','Bagging、Boosting 與隨機森林以不同方式組合多個模型的預測。'],
+11:['分群與階層式方法','Clustering & Hierarchical Methods',84,'資料表示與距離','先區分屬性型態，再以適當的相似度或差異函數比較物件。','分割式分群','追蹤 K-means 的指派與中心更新，比較 PAM、K-medians 與 K-modes。','階層與生成樹','比較不同 linkage、Ward 成本與 MST 切邊形成的群階層。'],
 10:['分類、推薦與社群網路','Classification · Recommendation · Social Networks',207,'分類實務與 LIBSVM','從特徵選擇、泛化評估到 SVM 的訓練、縮放與驗證。','推薦系統','內容式推薦、協同過濾、潛在因子、跨領域冷啟動與排名評估。','社群網路探勘','中心性、社群偵測、連結預測、資訊傳播與流行病模型。']};
 const icons=['<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v13c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0"/>','<path d="m3 6 9-4 9 4-9 5zM3 11l9 5 9-5M3 16l9 5 9-5"/>','<path d="M4 3v17h17M7 15l4-5 4 2 5-7"/><circle cx="20" cy="5" r="1"/>'];
 const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function chapters(n){
  if(n===10)return week10Sections();
+ if(n===11)return week11Sections();
  let raw=notes[n]; // Display complete lecture-page blocks from the imported notes.
  if(n===1)raw=raw.split('## 第一週考試重點總整理')[0];
  else {const pages=[...raw.matchAll(/^### (?:P\.?\s*\d+|第\s*\d+\s*頁).*$/gm)];raw=raw.slice(0,pages.at(-1).index)}
@@ -36,7 +38,7 @@ function render(){
  document.querySelector('article').innerHTML=html;document.querySelectorAll('details').forEach((d,i)=>d.addEventListener('toggle',()=>{if(d.open&&!d.lastElementChild.childNodes.length)d.lastElementChild.innerHTML=marked.parse(escapeText(sections[i].content))}));
  document.querySelector('aside').classList.remove('open');document.querySelector('#menu').setAttribute('aria-expanded','false');window.scrollTo(0,0);drawTerrain()
 }
-const lectureFiles={1:'DM_week1_introduction.pdf',2:'DM_week2_preprocessing.pdf',4:'DM_week4.pdf',6:'DM_week6.pdf',7:'DM_week7.pdf',9:'DM_week9.pdf'};
+const lectureFiles={1:'DM_week1_introduction.pdf',2:'DM_week2_preprocessing.pdf',4:'DM_week4.pdf',6:'DM_week6.pdf',7:'DM_week7.pdf',9:'DM_week9.pdf',11:'DM_week11.pdf'};
 function addLectureLink(){
  const week=weekNumber();
  if(!lectureFiles[week])return;

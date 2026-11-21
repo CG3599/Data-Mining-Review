@@ -30,7 +30,7 @@ function pagePicker(start,end,label){
 }
 function drillForm(n,q){
  const [p,title,prompt]=q;
- return '<form class="drill" data-week="'+n+'" data-page="'+p+'"'+(q[5]?' data-file="'+q[5]+'"':'')+'><div class="practice-tag">'+(n===10?'自編計算題':'計算題')+' · P. '+p+'</div><h4>'+title+'</h4><p>'+prompt+'</p>'+(n===10?'<p class="exercise-hint">非整數可輸入分數，或四捨五入至小數第 3 位。</p>':'')+'<label>你的答案 <input name="answer" autocomplete="off" placeholder="數值、百分比或分數" required></label> <button>送出答案</button><output aria-live="polite"></output></form>';
+ return '<form class="drill" data-week="'+n+'" data-page="'+p+'"'+(q[5]?' data-file="'+q[5]+'"':'')+'><div class="practice-tag">'+(n>=10?'自編計算題':'計算題')+' · P. '+p+'</div><h4>'+title+'</h4><p>'+prompt+'</p>'+(n>=10?'<p class="exercise-hint">非整數可輸入分數，或四捨五入至小數第 3 位。</p>':'')+'<label>你的答案 <input name="answer" autocomplete="off" placeholder="數值、百分比或分數" required></label> <button>送出答案</button><output aria-live="polite"></output></form>';
 }
 function answerValue(raw){
  const s=raw.normalize('NFKC').trim().replace(/\s+/g,'');
@@ -41,6 +41,7 @@ function answerValue(raw){
 }
 function renderReading(n,s){
  if(n===10)return renderWeek10Reading(s);
+ if(n===11)return renderWeek11Reading(s);
  const qs=drills[n].filter(q=>q[0]>=s.start && q[0]<=s.end);
  const images=new Map(figures[n].filter(([p])=>p>=s.start && p<=s.end));
  const blocks=s.content.split(/(?=^(?:### |\*\*)(?:P\.?\s*\d+|第\s*\d+\s*頁))/m);
@@ -119,8 +120,8 @@ function showWeek(){
    const article=document.querySelector('article');
    const headings=article.querySelectorAll('.sectiontitle');
    const cards=figures[n].map(([p,t])=>lectureCard(n,p,t));
-   const gallery=n===10?week10FigureIndex():'<details class="figure-index"><summary>本週講義圖表（'+cards.length+' 張）<span class="arrow">›</span></summary><div class="gallery">'+cards.join('')+'</div></details>';
-   headings[1].insertAdjacentHTML('beforebegin','<section id="visual"><div class="sectiontitle"><h2>圖解複習</h2></div>'+studyDiagram(n)+gallery+(n===10?'':courseFigureIndex(n))+'</section>');
+   const gallery=n===10?week10FigureIndex():n===11?week11FigureIndex():'<details class="figure-index"><summary>本週講義圖表（'+cards.length+' 張）<span class="arrow">›</span></summary><div class="gallery">'+cards.join('')+'</div></details>';
+   headings[1].insertAdjacentHTML('beforebegin','<section id="visual"><div class="sectiontitle"><h2>圖解複習</h2></div>'+(n===11?week11Overview():studyDiagram(n))+gallery+(n>=10?'':courseFigureIndex(n))+'</section>');
    article.querySelector('.hero').insertAdjacentHTML('afterbegin',noteButton(n,'overview','本週總筆記'));
    article.querySelector('.hero').insertAdjacentHTML('beforeend',n===10?week10OverviewPicker():pagePicker(1,weeks[n][2],'跳到本週講義頁'));
    headings[0].insertAdjacentHTML('afterend',noteButton(n,'highlights','本週重點筆記'));
