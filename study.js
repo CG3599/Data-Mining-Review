@@ -86,7 +86,7 @@ function renderReading(n,s){
 }
 function rail(n){
  const nav=document.querySelector('nav');
- nav.innerHTML=Object.keys(weeks).map(Number).map(w=>{
+ nav.innerHTML='<a class="week-link" href="exam.html"><span><strong>考試重點整理</strong><small>Week 1–11 · 公式／圖解／模擬測驗</small></span></a>'+Object.keys(weeks).map(Number).map(w=>{
   const list=sectionLists[w],done=list.filter(s=>completed.has(sectionKey(w,s.start))).length;
   let links='';
   if(w===n&&list.length){
