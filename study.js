@@ -28,6 +28,9 @@ function pagePicker(start,end,label){
  for(let page=start;page<=end;page++)options.push('<option value="'+page+'">第 '+page+' 頁</option>');
  return '<label class="page-picker">'+label+' <select data-page-picker><option value="">選擇頁數</option>'+options.join('')+'</select></label>';
 }
+function chapterReadBar(key,range,position){
+ return '<div class="readbar readbar-'+position+'"><label><input type="checkbox" data-key="'+key+'" '+(completed.has(key)?'checked':'')+'> 已讀本章</label><span>'+range+'</span></div>';
+}
 function drillForm(n,q){
  const [p,title,prompt]=q;
  return '<form class="drill" data-week="'+n+'" data-page="'+p+'"'+(q[5]?' data-file="'+q[5]+'"':'')+'><div class="practice-tag">'+(n>=10?'自編計算題':'計算題')+' · P. '+p+'</div><h4>'+title+'</h4><p>'+prompt+'</p>'+(n>=10?'<p class="exercise-hint">非整數可輸入分數，或四捨五入至小數第 3 位。</p>':'')+'<label>你的答案 <input name="answer" autocomplete="off" placeholder="數值、百分比或分數" required></label> <button>送出答案</button><output aria-live="polite"></output></form>';
@@ -133,7 +136,7 @@ function showWeek(){
     if(n===10&&s.firstTopic){const group=document.createElement('section');group.className='week10-module-heading';group.innerHTML='<h3>'+escapeText(s.moduleTitle)+'</h3><span>P. 1–'+s.totalPages+' · '+s.totalPages+' 頁</span>'+noteButton(10,'chapter-'+s.moduleIndex,s.moduleTitle+'總筆記');article.append(group)}
     const key=sectionKey(n,s.start),qs=drills[n].filter(q=>n===10?q[5]===s.file&&q[0]>=s.first&&q[0]<=s.last:q[0]>=s.start&&q[0]<=s.end);
     const el=document.createElement('details');el.id='p'+s.start;
-    el.innerHTML='<summary><span>'+escapeText(s.title)+'</span>'+(qs.length?'<small class="practice-tag">計算題 ×'+qs.length+'</small>':'')+'<span class="range">'+s.range+'</span><span class="arrow">›</span></summary><div class="readbar"><label><input type="checkbox" data-key="'+key+'" '+(completed.has(key)?'checked':'')+'> 已讀本章</label><span>'+s.range+'</span></div><div class="reading"></div>';
+    el.innerHTML='<summary><span>'+escapeText(s.title)+'</span>'+(qs.length?'<small class="practice-tag">計算題 ×'+qs.length+'</small>':'')+'<span class="range">'+s.range+'</span><span class="arrow">›</span></summary>'+chapterReadBar(key,s.range,'top')+'<div class="reading"></div>'+chapterReadBar(key,s.range,'bottom');
     el.querySelector('summary').insertAdjacentHTML('afterend',(n===10?week10Picker(s):pagePicker(s.start,s.end,'跳到本章講義頁'))+noteButton(n,n===10?'topic-'+s.file+'-'+s.first:'chapter-'+s.start,s.title+'筆記'));
     el.addEventListener('toggle',()=>{const body=el.querySelector('.reading');if(el.open&&!body.hasChildNodes()){body.innerHTML=renderReading(n,s);convertPlainMath(body)}});
     article.append(el);
@@ -163,6 +166,7 @@ document.addEventListener('change',e=>{
  }
  if(!e.target.matches('[data-key]'))return;
  const key=e.target.dataset.key;e.target.checked?completed.add(key):completed.delete(key);
+ document.querySelectorAll('[data-key="'+CSS.escape(key)+'"]').forEach(input=>input.checked=e.target.checked);
  try{localStorage.setItem(storageKey,JSON.stringify([...completed]))}catch{if(!document.querySelector('.storage-warning'))document.querySelector('.readbar').insertAdjacentHTML('afterend','<p class="storage-warning">此瀏覽器無法儲存進度，勾選僅保留於本次閱讀。</p>')}
  rail(weekNumber());
 });
