@@ -7,6 +7,11 @@ try {
 } catch {storageOK = false}
 const weekNumber = () => Number(location.hash.match(/^#week-([1-9]\d*)(?:$|\/)/)?.[1] || 1);
 const sectionKey = (n,start) => {const s=n===10?sectionLists[10].find(s=>s.start===start):null;return s?'w10-'+s.file+'-p'+s.first:'w'+n+'-p'+start;};
+function compactPageList(pages){
+ const ranges=[];
+ for(const page of pages){const last=ranges.at(-1);if(last&&page===last[1]+1)last[1]=page;else ranges.push([page,page])}
+ return ranges.map(([start,end])=>start===end?start:start+'–'+end).join('、');
+}
 function sectionsFor(n) {
  if (!weeks[n]) return [];
  if(n===10)return chapters(n);
@@ -91,17 +96,23 @@ function renderReading(n,s){
 function rail(n){
  const nav=document.querySelector('nav');
  nav.innerHTML='<a class="week-link" href="exam.html"><span><strong>考試重點整理</strong><small>Week 1–11 · 公式／圖解／模擬測驗</small></span></a>'+Object.keys(weeks).map(Number).map(w=>{
-  const list=sectionLists[w],done=list.filter(s=>completed.has(sectionKey(w,s.start))).length;
+  const list=sectionLists[w],done=list.filter(s=>completed.has(sectionKey(w,s.start))).length,noteBlocks=personalNoteBlocks(w);
   let links='';
   if(w===n&&list.length){
    links='<div class="subnav"><a href="#week-'+n+'/visual">圖解複習</a>'+list.map(s=>{
-    const read=completed.has(sectionKey(n,s.start));return (n===10&&s.firstTopic?'<div class="module-nav-title">'+escapeText(s.moduleTitle)+'</div>':'')+'<a class="'+(read?'is-read':'')+'" href="#week-'+n+'/p'+s.start+'"><span>'+(read?'✓':'○')+'</span>'+ '<span>'+escapeText(s.title)+'<small class="side-pages">'+(n===10?s.range:'P. '+s.start+'–'+s.end)+'</small></span></a>'
+    const read=completed.has(sectionKey(n,s.start));
+    const pageNotes=n===10?s.pages.filter(p=>noteBlocks.has(week10PageId(s.file,p.page))).map(p=>p.page):Array.from({length:s.end-s.start+1},(_,i)=>s.start+i).filter(p=>noteBlocks.has('slide-'+p));
+    const sectionBlock=n===10?'topic-'+s.file+'-'+s.first:'chapter-'+s.start;
+    const hasNote=pageNotes.length>0||noteBlocks.has(sectionBlock);
+    const noteLabel=pageNotes.length?'筆記 P. '+compactPageList(pageNotes):'本主題已有筆記';
+    return (n===10&&s.firstTopic?'<div class="module-nav-title">'+escapeText(s.moduleTitle)+'</div>':'')+'<a class="'+(read?'is-read ':'')+(hasNote?'has-note':'')+'" href="#week-'+n+'/p'+s.start+'"><span>'+(read?'✓':'○')+'</span>'+ '<span>'+escapeText(s.title)+'<small class="side-pages">'+(n===10?s.range:'P. '+s.start+'–'+s.end)+'</small>'+(hasNote?'<small class="side-note-pages" aria-label="'+noteLabel+'">📝 '+noteLabel+'</small>':'')+'</span></a>'
    }).join('')+'</div>';
   }
-  return '<div class="weekblock"><a class="week-link '+(w===n?'active ':'')+(list.length?'':'pending')+'" href="#week-'+w+'"><span><strong>Week '+w+'</strong><small>'+(weeks[w]?.[0]||'尚無筆記')+'</small></span>'+(list.length?'<span class="counter" aria-label="已讀章節">'+(done===list.length?'✓ ':'')+done+'/'+list.length+'</span>':'')+'</a>'+links+'</div>';
+  return '<div class="weekblock"><a class="week-link '+(w===n?'active ':'')+(list.length?'':'pending')+'" href="#week-'+w+'"><span><strong>Week '+w+'</strong><small>'+(weeks[w]?.[0]||'尚無筆記')+'</small></span><span class="rail-status">'+(noteBlocks.size?'<span class="note-badge" title="已有 '+noteBlocks.size+' 處筆記" aria-label="已有筆記">📝</span>':'')+(list.length?'<span class="counter" aria-label="已讀章節">'+(done===list.length?'✓ ':'')+done+'/'+list.length+'</span>':'')+'</span></a>'+links+'</div>';
  }).join('');
  nav.querySelectorAll('a').forEach(a=>{if(a.hash===location.hash)a.setAttribute('aria-current','location')});
 }
+document.addEventListener('course-note-change',()=>rail(weekNumber()));
 function jump(){
  if(weekNumber()===10 && jumpWeek10Page()){rail(10);return}
  const n=weekNumber(),target=location.hash.split('/')[1];

@@ -42,3 +42,4 @@ course-note{display:block;margin:6px 0 10px}course-note>button{font:inherit;font
 .reading img[src^="figures/imported/"]{display:block;width:100%;max-width:680px;height:auto;margin:18px auto}
 .readbar-bottom{border-top:1px solid var(--line)}
 .readbar label{cursor:pointer}
+.rail-status{display:grid;justify-items:end;gap:2px;flex:none}.note-badge{font-size:12px;line-height:1}.subnav .has-note{border-color:#665431;background:#1c2530}.subnav .side-note-pages{display:block;color:#ffd58b;font:11px/1.5 "Segoe UI","Microsoft JhengHei",sans-serif;margin-top:2px}

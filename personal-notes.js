@@ -1,4 +1,18 @@
 const unsavedCourseNotes = new Map();
+const personalNotePrefix = 'dm.personal-note.v1.';
+
+function personalNoteBlocks(week) {
+ const prefix = personalNotePrefix + 'w' + week + '-';
+ const blocks = new Set();
+ for (const [key,value] of unsavedCourseNotes) if (key.startsWith(prefix) && value.trim()) blocks.add(key.slice(prefix.length));
+ try {
+  for (let i=0;i<localStorage.length;i++) {
+   const key=localStorage.key(i);
+   if(key?.startsWith(prefix) && (localStorage.getItem(key)||'').trim()) blocks.add(key.slice(prefix.length));
+  }
+ } catch {}
+ return blocks;
+}
 
 function noteButton(week, block, label) {
  return '<course-note data-id="w'+week+'-'+block+'" aria-label="'+escapeText(label).replaceAll('"','&quot;')+'"></course-note>';
@@ -7,7 +21,7 @@ function noteButton(week, block, label) {
 customElements.define('course-note', class extends HTMLElement {
  connectedCallback() {
   if (this.firstChild) return;
-  const key = 'dm.personal-note.v1.' + this.dataset.id;
+  const key = personalNotePrefix + this.dataset.id;
   const label = this.getAttribute('aria-label');
   const button = document.createElement('button');
   const panel = document.createElement('div');
@@ -49,6 +63,7 @@ customElements.define('course-note', class extends HTMLElement {
     unsavedCourseNotes.set(key, field.value);
     status.textContent = '目前只能在本次閱讀保留，關閉前請複製筆記。';
    }
+   document.dispatchEvent(new CustomEvent('course-note-change'));
   };
   panel.append(field, status);
   this.append(button, panel);
