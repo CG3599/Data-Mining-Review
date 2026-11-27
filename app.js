@@ -1,4 +1,5 @@
 const weeks={
+12:['進階分群與分群評估','Advanced Clustering & Evaluation',70,'BIRCH 與 CF-tree','以統計摘要壓縮資料，追蹤門檻、葉分裂與根分裂。','密度與機率模型','比較 DBSCAN、OPTICS、HDBSCAN，實算 GMM 的 EM 更新。','評估分群結果','從 Hopkins、群數選擇到 Purity、ARI、Silhouette 與 DBI。'],
 1:['資料探勘導論','Introduction to Data Mining',70,'資料、模式與知識','從交易、文字或影像中找出重複出現的模式，再判斷它能回答什麼問題。','描述與預測','關聯規則與分群描述資料的結構；分類則利用已知標籤預測新資料。','知識發現流程','從清理、整合與轉換資料，到探勘、評估模式與呈現知識。'],
 2:['資料前處理','Data Preprocessing',111,'辨識資料品質','先檢查遺漏值、雜訊與不一致的紀錄，再決定如何清理。','理解屬性尺度','名目、順序、區間與比例尺度，決定哪些比較與統計運算有意義。','觀察資料分布','搭配中位數、四分位距與箱形圖，檢視偏態、離散程度與可能的離群值。'],
 4:['頻繁樣式與關聯規則','Frequent Pattern Mining',70,'支持度與信賴度','支持度看組合在全部交易中出現的比例；信賴度只看含有前件的交易。','封閉與極大項目集','封閉項目集沒有支持度相同的真超集；極大頻繁項目集沒有頻繁的真超集。','Apriori 剪枝','若某個子集不頻繁，包含它的候選項目集就可直接排除。'],
@@ -12,6 +13,7 @@ const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 function chapters(n){
  if(n===10)return week10Sections();
  if(n===11)return week11Sections();
+ if(n===12)return week12Sections();
  let raw=notes[n]; // Display complete lecture-page blocks from the imported notes.
  if(n===1)raw=raw.split('## 第一週考試重點總整理')[0];
  else {const pages=[...raw.matchAll(/^### (?:P\.?\s*\d+|第\s*\d+\s*頁).*$/gm)];raw=raw.slice(0,pages.at(-1).index)}
@@ -38,7 +40,7 @@ function render(){
  document.querySelector('article').innerHTML=html;document.querySelectorAll('details').forEach((d,i)=>d.addEventListener('toggle',()=>{if(d.open&&!d.lastElementChild.childNodes.length)d.lastElementChild.innerHTML=marked.parse(escapeText(sections[i].content))}));
  document.querySelector('aside').classList.remove('open');document.querySelector('#menu').setAttribute('aria-expanded','false');window.scrollTo(0,0);drawTerrain()
 }
-const lectureFiles={1:'DM_week1_introduction.pdf',2:'DM_week2_preprocessing.pdf',4:'DM_week4.pdf',6:'DM_week6.pdf',7:'DM_week7.pdf',9:'DM_week9.pdf',11:'DM_week11.pdf'};
+const lectureFiles={1:'DM_week1_introduction.pdf',2:'DM_week2_preprocessing.pdf',4:'DM_week4.pdf',6:'DM_week6.pdf',7:'DM_week7.pdf',9:'DM_week9.pdf',11:'DM_week11.pdf',12:'DM_week12.pdf'};
 function addLectureLink(){
  const week=weekNumber();
  if(!lectureFiles[week])return;
