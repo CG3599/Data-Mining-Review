@@ -30,7 +30,8 @@ for(let i=1;i<=4;i++)if(completed.has('w10-p'+i)){
 if(migratedWeek10)try{localStorage.setItem(storageKey,JSON.stringify([...completed]))}catch{storageOK=false}
 function pagePicker(start,end,label){
  const options=[];
- for(let page=start;page<=end;page++)options.push('<option value="'+page+'">第 '+page+' 頁</option>');
+ const week=weekNumber();
+ for(let page=start;page<=end;page++)options.push('<option value="'+page+'">第 '+page+' 頁'+(teacherRangesForPage(week,page).length?' ★ 考試':'')+'</option>');
  return '<label class="page-picker">'+label+' <select data-page-picker><option value="">選擇頁數</option>'+options.join('')+'</select></label>';
 }
 function chapterReadBar(key,range,position){
@@ -78,7 +79,7 @@ function renderReading(n,s){
   if(page){
    const firstLine=block.indexOf('\n');
    const title=firstLine<0?block:block.slice(0,firstLine);
-   html+='<div class="page-target" id="slide-'+page+'" tabindex="-1">'+mathMarkdown(title)+'</div>'+noteButton(n,'slide-'+page,'第 '+page+' 頁筆記');
+   html+='<div class="page-target" id="slide-'+page+'" tabindex="-1">'+mathMarkdown(title)+'</div>'+teacherExamPageBadge(n,page)+noteButton(n,'slide-'+page,'第 '+page+' 頁筆記');
    if(firstLine>=0)html+=mathMarkdown(block.slice(firstLine+1));
   }else html+=mathMarkdown(block);
   if(n===4 && page===44)html+='<p>通過支持度門檻的頻繁項目集，必定屬於同一層的候選項目集。</p>'+typeset('L_{k+1} \\subseteq C_{k+1}',true);
@@ -119,14 +120,15 @@ function rail(n){
   if(w===n&&list.length){
    links='<div class="subnav"><a href="#week-'+n+'/visual">圖解複習</a>'+list.map(s=>{
     const read=completed.has(sectionKey(n,s.start));
+    const examInfo=teacherExamSectionInfo(n,s);
     const pageNotes=n===10?s.pages.filter(p=>noteBlocks.has(week10PageId(s.file,p.page))).map(p=>p.page):Array.from({length:s.end-s.start+1},(_,i)=>s.start+i).filter(p=>noteBlocks.has('slide-'+p));
     const sectionBlock=n===10?'topic-'+s.file+'-'+s.first:'chapter-'+s.start;
     const hasNote=pageNotes.length>0||noteBlocks.has(sectionBlock);
     const noteLabel=pageNotes.length?'筆記 P. '+compactPageList(pageNotes):'本主題已有筆記';
-    return (n===10&&s.firstTopic?'<div class="module-nav-title">'+escapeText(s.moduleTitle)+'</div>':'')+'<a class="'+(read?'is-read ':'')+(hasNote?'has-note':'')+'" href="#week-'+n+'/p'+s.start+'"><span>'+(read?'✓':'○')+'</span>'+ '<span>'+escapeText(s.title)+'<small class="side-pages">'+(n===10?s.range:'P. '+s.start+'–'+s.end)+'</small>'+(hasNote?'<small class="side-note-pages" aria-label="'+noteLabel+'">📝 '+noteLabel+'</small>':'')+'</span></a>'
+    return (n===10&&s.firstTopic?'<div class="module-nav-title">'+escapeText(s.moduleTitle)+'</div>':'')+'<a class="'+(read?'is-read ':'')+(hasNote?'has-note ':'')+(examInfo?'is-exam':'')+'" href="#week-'+n+'/p'+s.start+'"><span>'+(read?'✓':'○')+'</span>'+ '<span>'+escapeText(s.title)+'<small class="side-pages">'+(n===10?s.range:'P. '+s.start+'–'+s.end)+'</small>'+(examInfo?'<small class="side-exam-pages">考試 · '+scopeEscape(examInfo.label)+'</small>':'')+(hasNote?'<small class="side-note-pages" aria-label="'+noteLabel+'">📝 '+noteLabel+'</small>':'')+'</span></a>'
    }).join('')+'</div>';
   }
-  return '<div class="weekblock"><a class="week-link '+(w===n?'active ':'')+(list.length?'':'pending')+'" href="#week-'+w+'"><span><strong>Week '+w+'</strong><small>'+(weeks[w]?.[0]||'尚無筆記')+'</small></span><span class="rail-status">'+(noteBlocks.size?'<span class="note-badge" title="已有 '+noteBlocks.size+' 處筆記" aria-label="已有筆記">📝</span>':'')+(list.length?'<span class="counter" aria-label="已讀章節">'+(done===list.length?'✓ ':'')+done+'/'+list.length+'</span>':'')+'</span></a>'+links+'</div>';
+  return '<div class="weekblock"><a class="week-link '+(w===n?'active ':'')+(list.length?'':'pending')+'" href="#week-'+w+'"><span><strong>Week '+w+'</strong><small>'+(weeks[w]?.[0]||'尚無筆記')+'</small></span><span class="rail-status">'+((teacherExamRanges[w]||teacherExamExtra[w])?'<span class="exam-badge" aria-label="老師指定考試範圍">考試</span>':'')+(noteBlocks.size?'<span class="note-badge" title="已有 '+noteBlocks.size+' 處筆記" aria-label="已有筆記">📝</span>':'')+(list.length?'<span class="counter" aria-label="已讀章節">'+(done===list.length?'✓ ':'')+done+'/'+list.length+'</span>':'')+'</span></a>'+links+'</div>';
  }).join('');
  nav.querySelectorAll('a').forEach(a=>{if(a.hash===location.hash)a.setAttribute('aria-current','location')});
 }
@@ -157,6 +159,7 @@ function showWeek(){
    headings[1].insertAdjacentHTML('beforebegin','<section id="visual"><div class="sectiontitle"><h2>圖解複習</h2></div>'+(n===12?week12Overview():n===11?week11Overview():studyDiagram(n))+gallery+(n>=10?'':courseFigureIndex(n))+'</section>');
    article.querySelector('.hero').insertAdjacentHTML('afterbegin',noteButton(n,'overview','本週總筆記'));
    article.querySelector('.hero').insertAdjacentHTML('beforeend',n===10?week10OverviewPicker():pagePicker(1,weeks[n][2],'跳到本週講義頁'));
+   article.querySelector('.hero').insertAdjacentHTML('afterend',teacherExamWeekNotice(n));
    headings[0].insertAdjacentHTML('afterend',noteButton(n,'highlights','本週重點筆記'));
    headings[1].insertAdjacentHTML('afterend',noteButton(n,'chapters','章節總筆記'));
    article.querySelectorAll('.card').forEach((card,i)=>card.insertAdjacentHTML('afterbegin',noteButton(n,'concept-'+i,card.querySelector('h3').textContent+'筆記')));

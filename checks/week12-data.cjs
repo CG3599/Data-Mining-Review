@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'..');const ctx=vm.createContext({drills:{},figures:{},document:{addEventListener(){}},escapeText:s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),noteButton:()=>'',drillForm:()=>'',marked:require(path.join(root,'marked.js')),katex:require(path.join(root,'katex.min.js'))});
+const root=path.resolve(__dirname,'..');const ctx=vm.createContext({drills:{},figures:{},document:{addEventListener(){}},escapeText:s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),noteButton:()=>'',teacherExamPageBadge:()=>'',drillForm:()=>'',marked:require(path.join(root,'marked.js')),katex:require(path.join(root,'katex.min.js'))});
 for(const name of ['week12-pages','week12','week12-drills','math-layout','week12-view'])vm.runInContext(fs.readFileSync(path.join(root,name+'.js'),'utf8'),ctx);
 const pages=ctx.dmW12Pages,sections=vm.runInContext('week12Sections()',ctx);
 assert.deepEqual(Array.from(pages,p=>p.page),Array.from({length:70},(_,i)=>i+1));

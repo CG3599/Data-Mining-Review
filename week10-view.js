@@ -1,10 +1,10 @@
 // Week 10 page IDs include the lecture, so four page 1s never collide.
 function week10PageId(file, page) { return 'slide-' + file + '-' + page; }
 function week10Picker(s) {
- return '<label class="page-picker week10-picker">跳到本章講義頁 <select data-week10-picker="'+s.file+'"><option value="">選擇頁數</option>'+s.pages.map(p=>'<option value="'+p.page+'">第 '+p.page+' 頁</option>').join('')+'</select></label>';
+ return '<label class="page-picker week10-picker">跳到本章講義頁 <select data-week10-picker="'+s.file+'"><option value="">選擇頁數</option>'+s.pages.map(p=>'<option value="'+p.page+'">第 '+p.page+' 頁'+(teacherRangesForPage(10,p.page,s.file).length?' ★ 考試':'')+'</option>').join('')+'</select></label>';
 }
 function week10OverviewPicker() {
- return '<label class="page-picker week10-picker">跳到本週講義頁 <select data-week10-overview><option value="">選擇講義與頁數</option>'+week10Modules.map(m=>'<optgroup label="'+escapeText(m.title)+' · P. 1–'+m.pages.length+'">'+m.pages.map(p=>'<option value="'+m.file+'/'+p.page+'">'+escapeText(m.title)+' · 第 '+p.page+' 頁</option>').join('')+'</optgroup>').join('')+'</select></label>';
+ return '<label class="page-picker week10-picker">跳到本週講義頁 <select data-week10-overview><option value="">選擇講義與頁數</option>'+week10Modules.map(m=>'<optgroup label="'+escapeText(m.title)+' · P. 1–'+m.pages.length+'">'+m.pages.map(p=>'<option value="'+m.file+'/'+p.page+'">'+escapeText(m.title)+' · 第 '+p.page+' 頁'+(teacherRangesForPage(10,p.page,m.file).length?' ★ 考試':'')+'</option>').join('')+'</optgroup>').join('')+'</select></label>';
 }
 function renderWeek10Reading(s) {
  const source='lectures/'+s.file+'.pdf';
@@ -14,7 +14,7 @@ function renderWeek10Reading(s) {
  for(const p of s.pages) {
   const id=week10PageId(s.file,p.page);
   const hash='#week-10/m-'+s.file+'/p'+p.page;
-  html+='<section class="lecture-page"><div class="page-target" id="'+id+'" tabindex="-1">'+mathMarkdown('### 第 '+p.page+' 頁｜'+p.title)+'</div>'+noteButton(10,id,s.title+'第 '+p.page+' 頁筆記');
+  html+='<section class="lecture-page"><div class="page-target" id="'+id+'" tabindex="-1">'+mathMarkdown('### 第 '+p.page+' 頁｜'+p.title)+'</div>'+teacherExamPageBadge(10,p.page,s.file)+noteButton(10,id,s.title+'第 '+p.page+' 頁筆記');
   html+='<div class="page-source"><a href="'+source+'#page='+p.page+'" target="_blank" rel="noopener">對照 PDF 第 '+p.page+' 頁 ↗</a><a href="'+hash+'">本頁連結</a>';
   if(s.file==='DM_week10' && p.page>=21)html+='<span>投影片頁腳 '+(p.page+1)+'</span>';
   html+='</div>'+mathMarkdown(p.body);
