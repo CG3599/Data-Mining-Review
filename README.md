@@ -70,6 +70,20 @@
 
 題目資料位於 `week10-drills.js`。執行 `node checks/week10-drills.cjs` 可獨立重算所有答案並驗證頁碼。
 
+## 完整演算法、樹與矩陣推演題
+
+在 Week 2、4、6、7、9、10、11、12 的對應 PDF 頁面新增 80 題完整推演練習，保留原有 89 題，網站目前合計 169 題。
+
+|新增類型|題數|
+|---|---:|
+|演算法逐步推算|40|
+|畫樹與結構建構|20|
+|圖表與矩陣推算|20|
+
+題目涵蓋 Binning、Apriori、DHP、FP-Growth、Decision Tree、Naive Bayes、k-NN、SVM、Ensemble、AdaBoost、ROC、Collaborative Filtering、LTM、K-means、PAM、Hierarchical Clustering、MST、BIRCH、DBSCAN、OPTICS、HDBSCAN 與 EM。結構題包含 FP-Tree、Decision Tree、Dendrogram、MST、CF-Tree 與 Condensed Tree。
+
+新表單支援有序步驟、無序集合、選擇與關鍵文字判分，並提供可展開的完整解析。題目資料位於 `algorithm-exercises.js`；`node checks/algorithm-exercises.cjs` 驗證 40／20／20 題數、頁碼及重點覆蓋，`node checks/browser-exercises.cjs` 驗證互動判分、深層連結與手機版面。
+
 ## Week 11：分群與階層式方法
 
 依使用者確認的 `DM_week11.pdf`（84 頁）整理，原檔與 SHA-256 位於 `lectures/DM_week11.pdf`、`week11-sources.json`。分享連結標題與週次不符，未將無法讀取的分享回覆當作教材來源。

@@ -40,6 +40,23 @@ function drillForm(n,q){
  const [p,title,prompt]=q;
  return '<form class="drill" data-week="'+n+'" data-question="'+drills[n].indexOf(q)+'" data-page="'+p+'"'+(q[5]?' data-file="'+q[5]+'"':'')+'><div class="practice-tag">'+(n>=10?'自編計算題':'計算題')+' · P. '+p+'</div><h4>'+title+'</h4><p>'+prompt+'</p>'+(n>=10?'<p class="exercise-hint">非整數可輸入分數，或四捨五入至小數第 3 位。</p>':'')+'<label>你的答案 <input name="answer" autocomplete="off" placeholder="數值、百分比或分數" required></label> <button>送出答案</button><output aria-live="polite"></output></form>';
 }
+function algorithmExerciseForm(e){
+ const i=algorithmExercises.indexOf(e),kind={algorithm:'演算法逐步推算',structure:'畫樹／結構建構',visual:'圖表／矩陣推算'}[e.kind];
+ const hint=e.mode==='set'?'項目順序不限，以逗號分隔':e.mode==='ordered'?'依順序輸入，以逗號分隔':e.mode==='keywords'?'用文字描述關鍵判斷':'輸入答案';
+ return '<form class="drill algorithm-exercise" data-algorithm-exercise="'+i+'"><div class="practice-tag">'+kind+' · P. '+e.page+'</div><h4>'+escapeText(e.topic+'｜'+e.title)+'</h4><p>'+escapeText(e.prompt)+'</p><p class="exercise-hint">'+hint+'；可用 Enter、→、分號或逗號分隔步驟。</p><label>你的答案 <textarea name="answer" rows="2" autocomplete="off" required></textarea></label> <button>檢查答案</button><output aria-live="polite"></output><details class="worked-solution"><summary>查看完整解析<span class="arrow">›</span></summary><div>'+escapeText(e.solution)+'</div></details></form>';
+}
+function algorithmExercisesAt(week,page,file=''){
+ return algorithmExercises.filter(e=>e.week===week&&e.page===page&&(!e.file||e.file===file)).map(algorithmExerciseForm).join('');
+}
+function normalizedExerciseTokens(raw){
+ return raw.normalize('NFKC').toLowerCase().replace(/[{}\[\]()]/g,'').replace(/\s+/g,'').replace(/→|->|；|;|\n/g,',').replace(/，/g,',').split(',').filter(Boolean);
+}
+function checkAlgorithmExercise(e,raw){
+ const got=normalizedExerciseTokens(raw),want=normalizedExerciseTokens(e.answer);
+ if(e.mode==='set')return got.length===want.length&&got.every(x=>want.includes(x));
+ if(e.mode==='keywords')return want.every(x=>got.join(',').includes(x));
+ return got.join('|')===want.join('|');
+}
 function answerValue(raw){
  const s=raw.normalize('NFKC').trim().replace(/\s+/g,'');
  const number='[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
@@ -82,6 +99,7 @@ function renderReading(n,s){
    html+='<figure class="diagram topic-example"><div class="kicker">座標圖 · P. '+page+'</div><h4>'+title+'</h4><a href="'+src+'" target="_blank" rel="noopener"><img loading="lazy" src="'+src+'" alt="'+title+'"></a><figcaption>'+caption+'</figcaption></figure>';
   }
   html+=courseSupplement(n,page);
+  html+=algorithmExercisesAt(n,page);
   for(const q of qs.filter(q=>q[0]===page)){html+=drillForm(n,q);placed.add(q)}
  }
  if(!s.content)html+='<p><a class="lecture" target="_blank" rel="noopener" href="lectures/'+lectureFiles[n]+'#page='+s.start+'">從 P. '+s.start+' 開啟講義 ↗</a></p>';
@@ -146,9 +164,9 @@ function showWeek(){
    article.querySelectorAll(':scope > details').forEach(el=>el.remove());
    sectionLists[n].forEach(s=>{
     if(n===10&&s.firstTopic){const group=document.createElement('section');group.className='week10-module-heading';group.innerHTML='<h3>'+escapeText(s.moduleTitle)+'</h3><span>P. 1–'+s.totalPages+' · '+s.totalPages+' 頁</span>'+noteButton(10,'chapter-'+s.moduleIndex,s.moduleTitle+'總筆記');article.append(group)}
-    const key=sectionKey(n,s.start),qs=drills[n].filter(q=>n===10?q[5]===s.file&&q[0]>=s.first&&q[0]<=s.last:q[0]>=s.start&&q[0]<=s.end);
+    const key=sectionKey(n,s.start),qs=drills[n].filter(q=>n===10?q[5]===s.file&&q[0]>=s.first&&q[0]<=s.last:q[0]>=s.start&&q[0]<=s.end),aqs=algorithmExercises.filter(e=>e.week===n&&(n===10?e.file===s.file&&e.page>=s.first&&e.page<=s.last:e.page>=s.start&&e.page<=s.end));
     const el=document.createElement('details');el.id='p'+s.start;
-    el.innerHTML='<summary><span>'+escapeText(s.title)+'</span>'+(qs.length?'<small class="practice-tag">計算題 ×'+qs.length+'</small>':'')+'<span class="range">'+s.range+'</span><span class="arrow">›</span></summary>'+chapterReadBar(key,s.range,'top')+'<div class="reading"></div>'+chapterReadBar(key,s.range,'bottom');
+    el.innerHTML='<summary><span>'+escapeText(s.title)+'</span>'+(qs.length?'<small class="practice-tag">計算題 ×'+qs.length+'</small>':'')+(aqs.length?'<small class="practice-tag algorithm-tag">完整推演 ×'+aqs.length+'</small>':'')+'<span class="range">'+s.range+'</span><span class="arrow">›</span></summary>'+chapterReadBar(key,s.range,'top')+'<div class="reading"></div>'+chapterReadBar(key,s.range,'bottom');
     el.querySelector('summary').insertAdjacentHTML('afterend',(n===10?week10Picker(s):pagePicker(s.start,s.end,'跳到本章講義頁'))+noteButton(n,n===10?'topic-'+s.file+'-'+s.first:'chapter-'+s.start,s.title+'筆記'));
     el.addEventListener('toggle',()=>{const body=el.querySelector('.reading');if(el.open&&!body.hasChildNodes()){body.innerHTML=renderReading(n,s);convertPlainMath(body)}});
     article.append(el);
@@ -183,6 +201,10 @@ document.addEventListener('change',e=>{
  rail(weekNumber());
 });
 document.addEventListener('submit',e=>{
+ if(e.target.matches('.algorithm-exercise')){
+  e.preventDefault();const f=e.target,item=algorithmExercises[Number(f.dataset.algorithmExercise)],out=f.querySelector('output'),right=checkAlgorithmExercise(item,f.elements.answer.value);
+  out.className=right?'correct':'incorrect';out.textContent=right?'答對了。可展開完整解析核對每一步。':'尚未完全正確。參考答案：'+item.answer+'。可展開完整解析找出差異。';return;
+ }
  if(!e.target.matches('.drill'))return;
  e.preventDefault();const f=e.target,q=drills[f.dataset.week][Number(f.dataset.question)],v=answerValue(f.elements.answer.value),out=f.querySelector('output');
  if(!Number.isFinite(v)){out.textContent='請輸入有效數字、百分比或分數，例如 0.5、50% 或 1/2。';return}
