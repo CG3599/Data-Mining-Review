@@ -42,7 +42,7 @@ function teacherRangesForPage(week,page,file){
 function teacherExamPageBadge(week,page,file){
  const ranges=teacherRangesForPage(week,page,file);
  if(!ranges.length)return '';
- return '<aside class="teacher-exam-page" aria-label="老師指定考試範圍"><strong>老師指定考試範圍</strong><span>'+ranges.map(r=>scopeEscape(r.label)).join('；')+'</span></aside>';
+ return '<div class="teacher-exam-page" role="note" aria-label="老師指定考試範圍"><strong>老師指定考試範圍</strong><span>'+ranges.map(r=>scopeEscape(r.label)).join('；')+'</span></div>';
 }
 function teacherExamSectionInfo(week,section){
  const start=week===10?section.first:section.start,end=week===10?section.last:section.end,file=week===10?section.file:undefined;

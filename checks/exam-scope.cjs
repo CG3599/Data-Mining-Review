@@ -1,5 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const code=fs.readFileSync('exam-scope.js','utf8')+'\n;globalThis.result={teacherExamOutline,teacherExamRanges,teacherExamExtra,teacherRangesForPage,teacherExamPageBadge,teacherExamSectionInfo,teacherExamWeekNotice,teacherExamOfficialPanel};';
+assert(!code.includes('<aside class="teacher-exam-page"'),'per-page exam marker must not use the globally fixed sidebar element');
 const box={};vm.createContext(box);vm.runInContext(code,box);const x=box.result;
 assert.strictEqual(x.teacherExamOutline.length,3);
 for(const term of ['Maximal','Closed','Join Step','Prune Step','Construct FP-tree','Mining FP-tree','Lift','Class labels','Information Gain','Gain Ratio','Gini impurity','Naïve Bayes','SVM objective','error rate','Overfitting','Confusion Matrix','ROC curve','Types of input matrix','K-means','agglomerative','linkage','DBSCAN','types of points'])assert(x.teacherExamOfficialPanel().includes(term),term);
