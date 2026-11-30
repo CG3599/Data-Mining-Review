@@ -17,11 +17,12 @@ function chapters(n){
  let raw=notes[n]; // Display complete lecture-page blocks from the imported notes.
  if(n===1)raw=raw.split('## 第一週考試重點總整理')[0];
  else {const pages=[...raw.matchAll(/^### (?:P\.?\s*\d+|第\s*\d+\s*頁).*$/gm)];raw=raw.slice(0,pages.at(-1).index)}
- return raw.split(/^## 第[一二三四五六七八九十]+部分[：:]/m).slice(1).map(part=>{
+ const imported=raw.split(/^## 第[一二三四五六七八九十]+部分[：:]/m).slice(1).map(part=>{
  const [line,...body]=part.trim().split('\n'),content=body.join('\n').trim();
  const title=line.replace(/（[^（）]*）\s*$/,'');const pageNumbers=[...content.matchAll(/^(?:### |\*\*)(?:P\.?\s*|第\s*)(\d+)/gm)].map(m=>m[1]);
  return {title,content,range:'P. '+pageNumbers[0]+' – '+pageNumbers.at(-1)}
- }).filter(c=>c.content&& !c.range.includes('undefined'))
+ }).filter(c=>c.content&& !c.range.includes('undefined'));
+ return imported.concat(typeof completedTailSections==='function'?completedTailSections(n):[])
 }
 function drawTerrain(){
  const c=document.querySelector('canvas'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=Math.min(devicePixelRatio,2);if(!w||!h)return;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);

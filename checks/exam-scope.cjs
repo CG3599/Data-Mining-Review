@@ -10,6 +10,8 @@ assert(x.teacherExamPageBadge(12,24).includes('DBSCAN'));
 assert.strictEqual(x.teacherExamPageBadge(12,23),'');
 assert(x.teacherExamPageBadge(10,25,'DM_week10').includes('Confusion'));
 assert.strictEqual(x.teacherExamPageBadge(10,25,'DM_recommendation'),'');
+assert(x.teacherExamPageBadge(7,90).includes('Naïve Bayes'));
+assert(x.teacherExamPageBadge(6,79).includes('Lift'));
 assert(x.teacherExamSectionInfo(11,{start:23,end:34}).label.includes('input matrix'));
 assert(x.teacherExamWeekNotice(7).includes('Naïve Bayes'));
 console.log(JSON.stringify({categories:3,weeks:Object.keys(x.teacherExamRanges).length,ranges:Object.values(x.teacherExamRanges).flat().length}));

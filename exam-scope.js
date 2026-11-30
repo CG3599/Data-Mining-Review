@@ -12,10 +12,14 @@ const teacherExamRanges = {
   {start:29,end:38,label:'Maximal／Closed'},
   {start:40,end:60,label:'Apriori：Join／Prune'}
  ],
- 6:[{start:27,end:68,label:'FP-Growth：建立／探勘 FP-tree'}],
+ 6:[
+  {start:27,end:68,label:'FP-Growth：建立／探勘 FP-tree'},
+  {start:72,end:80,label:'Rule evaluation：Lift'}
+ ],
  7:[
   {start:5,end:16,label:'Class labels'},
-  {start:17,end:71,label:'Decision Tree：best split／IG／Gain Ratio／Gini'}
+  {start:17,end:71,label:'Decision Tree：best split／IG／Gain Ratio／Gini'},
+  {start:75,end:92,label:'Naïve Bayes：依屬性決定預測'}
  ],
  9:[
   {start:29,end:38,label:'SVM objective'},
@@ -33,7 +37,7 @@ const teacherExamRanges = {
  12:[{start:24,end:28,label:'DBSCAN：core／border／noise'}]
 };
 
-const teacherExamExtra = {7:'Naïve Bayes 請看考試重點整理（現有 Week 7 講義無獨立頁段）'};
+const teacherExamExtra = {};
 const scopeEscape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
 function teacherRangesForPage(week,page,file){
