@@ -1,0 +1,20 @@
+const fs=require('fs');
+const assert=require('assert');
+const html=fs.readFileSync('index.html','utf8');
+const sync=fs.readFileSync('cloud-sync.js','utf8');
+const notes=fs.readFileSync('personal-notes.js','utf8');
+const study=fs.readFileSync('study.js','utf8');
+const schema=fs.readFileSync('supabase/schema.sql','utf8');
+
+assert.match(html,/supabase-js@2/,'Supabase client is loaded');
+assert.match(html,/cloud-sync\.js/,'cloud sync controller is loaded');
+assert.match(sync,/signInWithOtp/,'passwordless email login exists');
+assert.match(sync,/postgres_changes/,'cross-device realtime subscription exists');
+assert.match(sync,/dm\.personal-note\.v1\./,'personal notes are synchronized');
+assert.match(sync,/dm\.course\.chapter-progress\.v1/,'reading progress is synchronized');
+assert.match(notes,/dm-local-state-change/,'note changes enter the offline queue');
+assert.match(study,/dm-local-state-change/,'progress changes enter the offline queue');
+assert.match(schema,/enable row level security/i,'RLS is enabled');
+assert.equal((schema.match(/create policy/gi)||[]).length,4,'four owner-only policies exist');
+assert.match(schema,/auth\.uid\(\).*user_id/s,'policies isolate each user');
+console.log(JSON.stringify({login:'magic-link',realtime:true,rlsPolicies:4,offlineFirst:true}));

@@ -46,6 +46,10 @@ customElements.define('course-note', class extends HTMLElement {
    catch { status.textContent = '這個瀏覽器無法儲存筆記。'; }
    refresh();
   };
+  this.reloadFromStorage = () => {
+   if (document.activeElement === field) return;
+   read();
+  };
   button.onclick = () => {
    if (panel.hidden) read();
    panel.hidden = !panel.hidden;
@@ -58,12 +62,14 @@ customElements.define('course-note', class extends HTMLElement {
     if (field.value) localStorage.setItem(key, field.value);
     else localStorage.removeItem(key);
     unsavedCourseNotes.delete(key);
-    status.textContent = field.value ? '已儲存在此瀏覽器' : '筆記已清空';
+    const cloud = globalThis.DMCloudSync?.getState?.();
+    status.textContent = field.value ? (cloud?.signedIn ? '已儲存在本機，準備同步' : '已儲存在此瀏覽器') : '筆記已清空';
    } catch {
     unsavedCourseNotes.set(key, field.value);
     status.textContent = '目前只能在本次閱讀保留，關閉前請複製筆記。';
    }
    document.dispatchEvent(new CustomEvent('course-note-change'));
+   document.dispatchEvent(new CustomEvent('dm-local-state-change',{detail:{key,value:field.value}}));
   };
   panel.append(field, status);
   this.append(button, panel);

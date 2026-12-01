@@ -201,6 +201,7 @@ document.addEventListener('change',e=>{
  const key=e.target.dataset.key;e.target.checked?completed.add(key):completed.delete(key);
  document.querySelectorAll('[data-key="'+CSS.escape(key)+'"]').forEach(input=>input.checked=e.target.checked);
  try{localStorage.setItem(storageKey,JSON.stringify([...completed]))}catch{if(!document.querySelector('.storage-warning'))document.querySelector('.readbar').insertAdjacentHTML('afterend','<p class="storage-warning">此瀏覽器無法儲存進度，勾選僅保留於本次閱讀。</p>')}
+ document.dispatchEvent(new CustomEvent('dm-local-state-change',{detail:{key:storageKey,value:JSON.stringify([...completed])}}));
  rail(weekNumber());
 });
 document.addEventListener('submit',e=>{
