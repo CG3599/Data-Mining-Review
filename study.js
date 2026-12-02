@@ -65,6 +65,11 @@ function answerValue(raw){
  if(!m)return NaN;
  return Number(m[1])/(m[3]?100:m[2]?Number(m[2]):1);
 }
+function originalSlideDetails(week,page,title){
+ const source='lectures/'+lectureFiles[week]+'#page='+page;
+ const alt=escapeText('Week '+week+'，PDF 第 '+page+' 頁：'+title.replace(/^#{1,6}\s*/,'').replaceAll('*',''));
+ return '<details class="slide-original"><summary>展開原始投影片 · 第 '+page+' 頁</summary><a href="'+source+'" target="_blank" rel="noopener"><img loading="lazy" width="1248" height="702" src="figures/slides/week'+week+'/'+page+'.webp" alt="'+alt+'"></a></details>';
+}
 function renderReading(n,s){
  if(n===10)return renderWeek10Reading(s);
  if(n===11)return renderWeek11Reading(s);
@@ -76,9 +81,11 @@ function renderReading(n,s){
  for(const block of blocks){
   if(!block.trim())continue;
   const page=Number(block.match(/^(?:### |\*\*)(?:P\.?\s*|第\s*)(\d+)/)?.[1]);
+  let pageTitle='';
   if(page){
    const firstLine=block.indexOf('\n');
    const title=firstLine<0?block:block.slice(0,firstLine);
+   pageTitle=title;
    html+='<div class="page-target" id="slide-'+page+'" tabindex="-1">'+mathMarkdown(title)+'</div>'+teacherExamPageBadge(n,page)+noteButton(n,'slide-'+page,'第 '+page+' 頁筆記');
    if(firstLine>=0)html+=mathMarkdown(block.slice(firstLine+1));
   }else html+=mathMarkdown(block);
@@ -102,6 +109,7 @@ function renderReading(n,s){
   html+=courseSupplement(n,page);
   html+=algorithmExercisesAt(n,page);
   for(const q of qs.filter(q=>q[0]===page)){html+=drillForm(n,q);placed.add(q)}
+  if(page)html+=originalSlideDetails(n,page,pageTitle);
  }
  if(!s.content)html+='<p><a class="lecture" target="_blank" rel="noopener" href="lectures/'+lectureFiles[n]+'#page='+s.start+'">從 P. '+s.start+' 開啟講義 ↗</a></p>';
  for(const [page,title] of images){
