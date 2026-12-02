@@ -133,6 +133,16 @@ function rail(n){
  nav.querySelectorAll('a').forEach(a=>{if(a.hash===location.hash)a.setAttribute('aria-current','location')});
 }
 document.addEventListener('course-note-change',()=>rail(weekNumber()));
+document.addEventListener('dm-cloud-state-applied',event=>{
+ if(event.detail?.key!==storageKey)return;
+ try{
+  const saved=JSON.parse(event.detail.value||'[]');
+  if(!Array.isArray(saved))return;
+  completed=new Set(saved.filter(key=>typeof key==='string'));
+  document.querySelectorAll('[data-key]').forEach(input=>input.checked=completed.has(input.dataset.key));
+  rail(weekNumber());
+ }catch{}
+});
 function jump(){
  if(weekNumber()===10 && jumpWeek10Page()){rail(10);return}
  const n=weekNumber(),target=location.hash.split('/')[1];
